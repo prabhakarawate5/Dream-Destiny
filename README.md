@@ -3,6 +3,7 @@
 Live site: https://prabhakarawate5.github.io/Dream-Destiny/
 
 React + Vite + Tailwind travel website.
+Pushing to `main` triggers the GitHub Pages deployment workflow.
 
     npm install
     npm run dev       # local development
