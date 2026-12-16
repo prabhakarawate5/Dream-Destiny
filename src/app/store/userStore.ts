@@ -132,25 +132,12 @@ export const readAllBookings = () => read<StoredBooking[]>('te_bookings_all', []
 export const writeAllBookings = (b: StoredBooking[]) => { write('te_bookings_all', b); };
 const getLocalUsers = () => read<LocalUser[]>('users', []);
 
-/** Demo-only owner account (LOCAL mode). In cloud mode owners are set in the database. */
-export const LOCAL_OWNER = { email: 'owner@travelexplore.local', password: 'owner123' };
-
-async function ensureLocalOwner() {
-  const users = getLocalUsers();
-  if (!users.some((u) => norm(u.email) === LOCAL_OWNER.email)) {
-    users.push({
-      id: 'owner-local', name: 'Demo Owner', email: LOCAL_OWNER.email, role: 'owner',
-      passwordHash: await hashPassword(LOCAL_OWNER.password), createdAt: new Date().toISOString(),
-    });
-    write('users', users);
-  }
-}
-
 function loadLocal() {
   const email = read<string | null>('te_session', null);
   const lu = email ? getLocalUsers().find((u) => norm(u.email) === email) : undefined;
   if (!lu) { clearCache(); cache.ready = true; emit(); return; }
-  cache.user = { id: String(lu.id), name: lu.name, email: lu.email, phone: lu.phone, city: lu.city, role: lu.role || 'customer', createdAt: lu.createdAt };
+  // Local storage is user-controlled; never trust it to grant an administrative role.
+  cache.user = { id: String(lu.id), name: lu.name, email: lu.email, phone: lu.phone, city: lu.city, role: 'customer', createdAt: lu.createdAt };
   const p = read<{ saved: number[]; visited: number[]; settings: Settings }>(`te_prof_${norm(lu.email)}`, { saved: [], visited: [], settings: defaultSettings });
   cache.saved = p.saved || []; cache.visited = p.visited || []; cache.settings = { ...defaultSettings, ...(p.settings || {}) };
   cache.bookings = readAllBookings().filter((b) => b.userId === cache.user!.id);
@@ -185,7 +172,7 @@ let inited = false;
 export async function initAuth() {
   if (inited) return;
   inited = true;
-  if (!isCloud) { await ensureLocalOwner(); loadLocal(); return; }
+  if (!isCloud) { loadLocal(); return; }
   try { await hydrateCloud(); } catch (e) { console.error(e); cache.ready = true; emit(); }
   supabase!.auth.onAuthStateChange((evt) => {
     if (evt === 'SIGNED_IN' || evt === 'SIGNED_OUT') setTimeout(() => hydrateCloud().catch(console.error), 0);

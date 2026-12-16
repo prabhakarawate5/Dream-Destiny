@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router";
+import type { ReactNode } from "react";
 import Home from "./pages/Home";
 import Categories from "./pages/Categories";
 import CategoryDetail from "./pages/CategoryDetail";
@@ -23,13 +24,27 @@ import Profile from "./pages/Profile";
 import Checkout from "./pages/Checkout";
 import Receipt from "./pages/Receipt";
 import { useEffect } from "react";
-import { initAuth } from "./store/userStore";
+import { getCurrentUser, initAuth, useAuthReady } from "./store/userStore";
 import OwnerLogin from "./pages/owner/OwnerLogin";
 import OwnerDashboard from "./pages/owner/OwnerDashboard";
 import OwnerDestinations from "./pages/owner/OwnerDestinations";
 import OwnerDestinationDetail from "./pages/owner/OwnerDestinationDetail";
 import OwnerBookings from "./pages/owner/OwnerBookings";
 import { useLocation } from "react-router";
+import { isCloud } from "./lib/supabase";
+import { Loader2 } from "lucide-react";
+
+function RequireOwner({ children }: { children: ReactNode }) {
+  const ready = useAuthReady();
+  const user = getCurrentUser();
+
+  if (!isCloud) return <Navigate to="/owner/login" replace />;
+  if (!ready) {
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-slate-500" /></div>;
+  }
+  if (!user || user.role !== "owner") return <Navigate to="/owner/login" replace />;
+  return children;
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -66,11 +81,11 @@ export default function App() {
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/receipt/:id" element={<Receipt />} />
         <Route path="/owner/login" element={<OwnerLogin />} />
-        <Route path="/owner" element={<OwnerDashboard />} />
-        <Route path="/owner/destinations" element={<OwnerDestinations />} />
-        <Route path="/owner/destinations/:id" element={<OwnerDestinationDetail />} />
-        <Route path="/owner/bookings" element={<OwnerBookings />} />
-        <Route path="/gallery-admin" element={<GalleryAdmin />} />
+        <Route path="/owner" element={<RequireOwner><OwnerDashboard /></RequireOwner>} />
+        <Route path="/owner/destinations" element={<RequireOwner><OwnerDestinations /></RequireOwner>} />
+        <Route path="/owner/destinations/:id" element={<RequireOwner><OwnerDestinationDetail /></RequireOwner>} />
+        <Route path="/owner/bookings" element={<RequireOwner><OwnerBookings /></RequireOwner>} />
+        <Route path="/gallery-admin" element={<RequireOwner><GalleryAdmin /></RequireOwner>} />
       </Routes>
     </Router>
   );

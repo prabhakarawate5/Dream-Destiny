@@ -25,7 +25,7 @@ export function OwnerLayout({ children, title, subtitle, actions }: { children: 
       <div className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
         <div className="bg-white rounded-xl shadow p-8 max-w-md text-center">
           <ShieldAlert className="w-12 h-12 text-amber-500 mx-auto mb-4" />
-          <h2 className="mb-2">Owner access only</h2>
+          <h2 className="mb-2">Admin access only</h2>
           <p className="text-gray-600 mb-6">You are signed in as <strong>{user.email}</strong>, which is a customer account.</p>
           <div className="flex gap-3 justify-center">
             <button onClick={() => navigate('/')} className="px-5 py-2.5 border rounded-lg">Go to website</button>
@@ -41,7 +41,7 @@ export function OwnerLayout({ children, title, subtitle, actions }: { children: 
       <aside className="md:w-64 bg-slate-900 text-slate-200 md:min-h-screen md:sticky md:top-0 md:h-screen flex md:flex-col">
         <div className="hidden md:flex items-center gap-3 p-6 border-b border-slate-800">
           <Logo className="w-9 h-9" />
-          <div><p className="text-white leading-tight">TravelExplore</p><p className="text-xs text-slate-400">Owner panel</p></div>
+          <div><p className="text-white leading-tight">TravelExplore</p><p className="text-xs text-slate-400">Admin panel</p></div>
         </div>
         <nav className="flex md:flex-col gap-1 p-3 overflow-x-auto flex-1">
           {nav.map((n) => (

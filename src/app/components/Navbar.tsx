@@ -32,7 +32,7 @@ export function Navbar() {
   const signOut = async () => { await logout(); go("/"); };
 
   const menuItems = [
-    ...(user?.role === 'owner' ? [{ icon: LayoutDashboard, label: 'Owner Dashboard', to: '/owner' }] : []),
+    ...(user?.role === 'owner' ? [{ icon: LayoutDashboard, label: 'Admin Dashboard', to: '/owner' }] : []),
     { icon: User, label: "My Profile", to: "/profile" },
     { icon: Ticket, label: "My Bookings", to: "/profile?tab=bookings" },
     { icon: Heart, label: "Saved Destinations", to: "/profile?tab=saved" },

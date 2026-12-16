@@ -11,8 +11,8 @@ Follow these steps once (about 10 minutes, free plan is enough).
 
 ## 2. Authentication settings
 Supabase → **Authentication**:
-- **Providers → Email**: keep enabled. For simplest sign-up turn **"Confirm email" OFF**
-  (otherwise customers must click an email link before their first sign-in).
+- **Providers → Email**: keep enabled and leave **"Confirm email" ON** for production.
+  New customers must click the email confirmation link before their first sign-in.
 - **URL Configuration → Site URL**: your website address, e.g. `https://yourdomain.com`.
 
 ## 3. Connect the website
@@ -36,6 +36,10 @@ Never paste the `service_role` key anywhere on the website.
 
 3. Go to **yourdomain.com/owner/login**, sign in, and on the Overview page click
    **"Create default slots"** (creates 16 weekly departures per destination; edit anytime).
+
+The admin dashboard is available only when Supabase is configured. Local/demo accounts cannot
+receive owner access; the owner role is assigned in Supabase and enforced by the database's
+row-level security policies. Do not put a Supabase `service_role` key in the website.
 
 ## 5. Daily use (owner panel at /owner)
 - **Overview** – bookings, revenue, seats left, slots that are full / filling fast.
